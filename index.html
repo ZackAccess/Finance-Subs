@@ -1,0 +1,1197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Access Signs — Software Subscriptions</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --orange:#E8500A; --orange-dim:rgba(232,80,10,0.12); --orange-glow:rgba(232,80,10,0.35);
+  --dark:#101820; --dark2:#1a2535; --dark3:#232f3e;
+  --surface:#0d1520; --card:#162030; --card2:#1c2a3a;
+  --border:rgba(255,255,255,0.07); --border-bright:rgba(232,80,10,0.4);
+  --text:#e8edf2; --text-dim:#7a8fa6; --text-faint:#4a5c6e;
+  --green:#22c55e; --red:#ef4444; --yellow:#f59e0b; --blue:#3b82f6;
+  --mono:'DM Mono',monospace; --display:'Syne',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--surface);color:var(--text);font-family:var(--mono);font-size:13px;min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;z-index:0;background-image:linear-gradient(rgba(232,80,10,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(232,80,10,0.03) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;}
+.wrap{position:relative;z-index:1;max-width:1440px;margin:0 auto;padding:0 24px 80px;}
+
+/* HEADER */
+header{padding:28px 0 20px;border-bottom:1px solid var(--border);margin-bottom:24px;display:flex;align-items:flex-start;justify-content:space-between;gap:20px;flex-wrap:wrap;}
+.logo-block{display:flex;align-items:center;gap:14px;}
+.logo-mark{width:44px;height:44px;background:var(--orange);display:flex;align-items:center;justify-content:center;clip-path:polygon(0 0,85% 0,100% 15%,100% 100%,15% 100%,0 85%);flex-shrink:0;}
+.logo-mark span{font-family:var(--display);font-weight:800;font-size:18px;color:#fff;}
+.header-titles h1{font-family:var(--display);font-weight:800;font-size:22px;letter-spacing:-0.3px;line-height:1.1;}
+.header-titles h1 em{color:var(--orange);font-style:normal;}
+.header-titles p{color:var(--text-dim);font-size:11px;margin-top:3px;letter-spacing:0.04em;}
+.header-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.today-badge{background:var(--dark3);border:1px solid var(--border);padding:6px 14px;border-radius:4px;font-size:11px;color:var(--text-dim);letter-spacing:0.06em;}
+.today-badge strong{color:var(--text);}
+
+/* KPI */
+.kpi-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:12px;margin-bottom:24px;}
+.kpi{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:16px 18px;position:relative;overflow:hidden;transition:border-color 0.2s;}
+.kpi:hover{border-color:var(--border-bright);}
+.kpi::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--orange);opacity:0.6;}
+.kpi.urgent::after{background:var(--red);opacity:1;} .kpi.warn::after{background:var(--yellow);opacity:1;} .kpi.ok::after{background:var(--green);opacity:0.7;}
+.kpi-label{font-size:10px;color:var(--text-dim);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:8px;}
+.kpi-value{font-family:var(--display);font-size:28px;font-weight:800;line-height:1;}
+.kpi-value.urgent{color:var(--red);} .kpi-value.warn{color:var(--yellow);} .kpi-value.ok{color:var(--green);}
+.kpi-sub{font-size:10px;color:var(--text-faint);margin-top:5px;}
+
+/* TABS */
+.tabs{display:flex;gap:0;margin-bottom:24px;border-bottom:1px solid var(--border);overflow-x:auto;}
+.tab{padding:10px 20px;border:none;background:transparent;font-family:var(--display);font-weight:600;font-size:12px;letter-spacing:0.05em;color:var(--text-dim);cursor:pointer;border-bottom:2px solid transparent;transition:all 0.15s;margin-bottom:-1px;white-space:nowrap;}
+.tab:hover{color:var(--text);}
+.tab.active{color:var(--orange);border-bottom-color:var(--orange);}
+.tab.manage-tab.active{color:#fff;background:var(--orange);border-bottom-color:var(--orange);border-radius:6px 6px 0 0;}
+.tab.manage-tab:not(.active):hover{color:var(--orange);}
+
+/* CONTROLS */
+.controls{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:12px;margin-bottom:20px;align-items:end;}
+.ctrl-group{display:flex;flex-direction:column;gap:6px;}
+.ctrl-group label{font-size:10px;color:var(--text-dim);letter-spacing:0.07em;text-transform:uppercase;}
+input[type="date"],input[type="search"],input[type="text"],input[type="number"],select,textarea{background:var(--card);border:1px solid var(--border);border-radius:6px;color:var(--text);font-family:var(--mono);font-size:12px;padding:9px 13px;width:100%;outline:none;transition:border-color 0.2s,box-shadow 0.2s;-webkit-appearance:none;color-scheme:dark;}
+input:focus,select:focus,textarea:focus{border-color:var(--orange);box-shadow:0 0 0 3px var(--orange-dim);}
+select option{background:var(--dark2);}
+textarea{resize:vertical;min-height:64px;line-height:1.5;}
+
+.btn{background:var(--orange);border:none;border-radius:6px;color:#fff;font-family:var(--display);font-weight:700;font-size:12px;letter-spacing:0.05em;padding:10px 20px;cursor:pointer;transition:background 0.15s,transform 0.1s;white-space:nowrap;display:inline-flex;align-items:center;gap:7px;}
+.btn:hover{background:#ff6620;transform:translateY(-1px);} .btn:active{transform:translateY(0);}
+.btn.ghost{background:transparent;border:1px solid var(--border-bright);color:var(--orange);}
+.btn.ghost:hover{background:var(--orange-dim);}
+.btn.danger{background:transparent;border:1px solid rgba(239,68,68,0.4);color:var(--red);}
+.btn.danger:hover{background:rgba(239,68,68,0.12);}
+.btn.sm{padding:6px 14px;font-size:11px;} .btn.xs{padding:4px 10px;font-size:10px;}
+
+/* WEEK NAV */
+.week-nav{display:flex;align-items:center;gap:10px;margin-bottom:20px;flex-wrap:wrap;}
+.week-label{background:var(--orange-dim);border:1px solid var(--border-bright);border-radius:6px;padding:7px 16px;font-family:var(--display);font-weight:700;font-size:13px;color:var(--orange);min-width:240px;text-align:center;}
+.week-total{margin-left:auto;background:var(--card);border:1px solid var(--border);border-radius:6px;padding:7px 16px;font-family:var(--display);font-weight:700;font-size:14px;}
+.week-total span{color:var(--orange);}
+
+/* SECTION HDR */
+.section-hdr{display:flex;align-items:center;gap:12px;margin-bottom:12px;margin-top:28px;}
+.section-hdr h2{font-family:var(--display);font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--text-dim);}
+.section-hdr .count{background:var(--orange);color:#fff;font-size:10px;font-weight:700;font-family:var(--display);padding:2px 8px;border-radius:20px;}
+.section-hdr .line{flex:1;height:1px;background:var(--border);}
+
+/* TABLE */
+.table-wrap{overflow-x:auto;border-radius:10px;border:1px solid var(--border);}
+table{width:100%;border-collapse:collapse;}
+thead tr{background:var(--dark3);border-bottom:1px solid var(--border);}
+thead th{padding:11px 14px;font-size:10px;font-weight:500;letter-spacing:0.09em;text-transform:uppercase;color:var(--text-dim);text-align:left;white-space:nowrap;}
+tbody tr{border-bottom:1px solid var(--border);transition:background 0.1s;}
+tbody tr:last-child{border-bottom:none;}
+tbody tr:hover{background:rgba(255,255,255,0.025);}
+tbody tr.urgent{background:rgba(239,68,68,0.06);}
+tbody tr.urgent:hover{background:rgba(239,68,68,0.1);}
+tbody tr.warn{background:rgba(245,158,11,0.06);}
+tbody tr.warn:hover{background:rgba(245,158,11,0.1);}
+td{padding:10px 14px;vertical-align:middle;}
+td.tool-name{font-family:var(--display);font-weight:600;font-size:13px;}
+td.amount{font-family:var(--display);font-weight:700;font-size:14px;color:var(--orange);}
+td.amount.annual{font-size:12px;color:var(--text-dim);}
+
+/* BADGES */
+.badge{display:inline-flex;align-items:center;padding:3px 9px;border-radius:3px;font-size:10px;font-weight:600;letter-spacing:0.06em;font-family:var(--display);}
+.badge.active{background:rgba(34,197,94,0.15);color:var(--green);border:1px solid rgba(34,197,94,0.25);}
+.badge.inactive{background:rgba(100,100,100,0.15);color:#888;border:1px solid rgba(100,100,100,0.2);}
+.badge.urgent{background:rgba(239,68,68,0.15);color:var(--red);border:1px solid rgba(239,68,68,0.25);}
+.badge.warn{background:rgba(245,158,11,0.15);color:var(--yellow);border:1px solid rgba(245,158,11,0.25);}
+.badge.cycle{background:rgba(59,130,246,0.12);color:var(--blue);border:1px solid rgba(59,130,246,0.2);}
+.days-pill{display:inline-flex;align-items:center;justify-content:center;min-width:52px;padding:4px 10px;border-radius:20px;font-family:var(--display);font-weight:700;font-size:12px;}
+.days-pill.today{background:rgba(239,68,68,0.2);color:var(--red);border:1px solid var(--red);}
+.days-pill.urgent{background:rgba(239,68,68,0.15);color:var(--red);}
+.days-pill.warn{background:rgba(245,158,11,0.12);color:var(--yellow);}
+.days-pill.ok{background:rgba(34,197,94,0.1);color:var(--green);}
+.days-pill.far{background:transparent;color:var(--text-dim);border:1px solid var(--border);}
+.cc-chip{display:inline-block;padding:3px 8px;border-radius:3px;font-size:11px;background:var(--dark3);border:1px solid var(--border);color:var(--text-dim);letter-spacing:0.04em;}
+.cc-chip.cc-2030{border-color:rgba(232,80,10,0.3);color:#ff8c5a;}
+.cc-chip.cc-7010{border-color:rgba(59,130,246,0.3);color:#7eb8ff;}
+
+/* EMPTY */
+.empty{text-align:center;padding:60px 20px;color:var(--text-faint);}
+.empty .icon{font-size:40px;margin-bottom:12px;opacity:0.4;}
+.empty p{font-family:var(--display);font-size:14px;}
+
+/* CC SUMMARY */
+.cc-summary{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px;}
+.cc-card{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:16px 20px;}
+.cc-card h3{font-size:10px;color:var(--text-dim);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:10px;display:flex;align-items:center;gap:8px;}
+.cc-card .cc-total{font-family:var(--display);font-size:26px;font-weight:800;}
+.cc-card .cc-items{font-size:10px;color:var(--text-dim);margin-top:4px;}
+
+/* MONTH */
+.month-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:1px;background:var(--border);border-radius:8px;overflow:hidden;}
+.month-day{background:var(--card);padding:8px;min-height:80px;}
+.month-day.header{min-height:auto;background:var(--dark3);padding:8px;text-align:center;font-size:10px;letter-spacing:0.07em;color:var(--text-dim);text-transform:uppercase;}
+.month-day.empty{background:var(--surface);opacity:0.5;}
+.month-day.today-day{background:var(--dark2);outline:1px solid var(--orange-glow);}
+.day-num{font-family:var(--display);font-size:12px;font-weight:700;color:var(--text-dim);margin-bottom:4px;}
+.month-day.today-day .day-num{color:var(--orange);}
+.day-sub{font-size:9px;color:var(--orange);font-weight:600;margin-bottom:3px;}
+.day-item{font-size:9px;background:var(--dark3);border-radius:2px;padding:2px 4px;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text);border-left:2px solid var(--orange);}
+
+/* ─── MANAGE TAB ─── */
+.manage-toolbar{display:flex;align-items:center;gap:12px;margin-bottom:20px;flex-wrap:wrap;}
+.manage-search{flex:1;min-width:200px;}
+.manage-table-wrap{overflow-x:auto;border-radius:10px;border:1px solid var(--border);}
+.manage-table{width:100%;border-collapse:collapse;}
+.manage-table thead tr{background:var(--dark3);}
+.manage-table thead th{padding:11px 12px;font-size:10px;font-weight:500;letter-spacing:0.08em;text-transform:uppercase;color:var(--text-dim);text-align:left;white-space:nowrap;}
+.manage-table tbody tr{border-top:1px solid var(--border);transition:background 0.1s;}
+.manage-table tbody tr:hover{background:rgba(255,255,255,0.02);}
+.manage-table td{padding:9px 12px;vertical-align:middle;font-size:12px;}
+.action-cell{display:flex;gap:6px;align-items:center;}
+.del-confirm{display:none;align-items:center;gap:6px;background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.3);border-radius:6px;padding:4px 10px;}
+.del-confirm.show{display:flex;}
+.del-confirm span{font-size:11px;color:var(--red);}
+.unsaved-banner{background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.3);border-radius:8px;padding:10px 16px;margin-bottom:16px;display:none;align-items:center;gap:12px;font-size:12px;color:var(--yellow);}
+.unsaved-banner.show{display:flex;}
+.unsaved-banner strong{font-family:var(--display);}
+
+/* ─── MODAL ─── */
+.modal-bg{display:none;position:fixed;inset:0;z-index:1000;background:rgba(5,10,18,0.85);backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:20px;}
+.modal-bg.open{display:flex;}
+.modal{background:var(--dark2);border:1px solid var(--border-bright);border-radius:12px;width:100%;max-width:720px;max-height:90vh;overflow-y:auto;box-shadow:0 24px 80px rgba(0,0,0,0.6);}
+.modal-header{display:flex;align-items:center;justify-content:space-between;padding:20px 24px 16px;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--dark2);z-index:1;}
+.modal-header h2{font-family:var(--display);font-size:16px;font-weight:800;}
+.modal-header h2 em{color:var(--orange);font-style:normal;}
+.modal-close{background:none;border:none;color:var(--text-dim);font-size:20px;cursor:pointer;padding:4px 8px;border-radius:4px;transition:color 0.15s,background 0.15s;line-height:1;}
+.modal-close:hover{color:var(--text);background:rgba(255,255,255,0.06);}
+.modal-body{padding:24px;}
+.modal-footer{display:flex;align-items:center;justify-content:flex-end;gap:10px;padding:16px 24px;border-top:1px solid var(--border);background:var(--dark2);position:sticky;bottom:0;}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.form-grid .full{grid-column:1/-1;}
+.form-field{display:flex;flex-direction:column;gap:6px;}
+.form-field label{font-size:10px;color:var(--text-dim);letter-spacing:0.07em;text-transform:uppercase;}
+.form-field label .req{color:var(--orange);margin-left:2px;}
+.form-field .hint{font-size:10px;color:var(--text-faint);margin-top:3px;}
+
+/* TOAST */
+.toast{position:fixed;bottom:28px;right:28px;z-index:2000;background:var(--dark2);border:1px solid var(--border-bright);border-radius:8px;padding:12px 20px;font-family:var(--display);font-weight:600;font-size:13px;color:var(--text);box-shadow:0 8px 32px rgba(0,0,0,0.5);transform:translateY(20px);opacity:0;transition:transform 0.25s,opacity 0.25s;pointer-events:none;display:flex;align-items:center;gap:10px;}
+.toast.show{transform:translateY(0);opacity:1;}
+
+/* SCHEDULE TAB */
+.sched-toolbar{display:flex;align-items:flex-end;gap:12px;margin-bottom:20px;flex-wrap:wrap;}
+.sched-summary-bar{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:24px;padding:16px;background:var(--card);border:1px solid var(--border);border-radius:10px;}
+.sched-summary-bar .sb-item{text-align:center;}
+.sched-summary-bar .sb-label{font-size:10px;color:var(--text-dim);letter-spacing:0.07em;text-transform:uppercase;margin-bottom:4px;}
+.sched-summary-bar .sb-value{font-family:var(--display);font-weight:800;font-size:18px;color:var(--orange);}
+.sched-summary-bar .sb-sub{font-size:10px;color:var(--text-faint);margin-top:2px;}
+
+.sched-month{margin-bottom:28px;}
+.sched-month-hdr{display:flex;align-items:center;gap:14px;padding:12px 18px;background:var(--dark3);border-radius:8px 8px 0 0;border:1px solid var(--border);border-bottom:none;}
+.sched-month-hdr .mh-name{font-family:var(--display);font-weight:800;font-size:15px;letter-spacing:-0.2px;}
+.sched-month-hdr .mh-name.current-mo{color:var(--orange);}
+.sched-month-hdr .mh-count{background:rgba(232,80,10,0.2);color:var(--orange);font-size:10px;font-weight:700;font-family:var(--display);padding:2px 8px;border-radius:20px;}
+.sched-month-hdr .mh-total{margin-left:auto;font-family:var(--display);font-weight:800;font-size:16px;color:var(--orange);}
+.sched-month-hdr .mh-cc-split{font-size:11px;color:var(--text-faint);margin-left:10px;}
+.sched-month-body{border:1px solid var(--border);border-radius:0 0 8px 8px;overflow:hidden;}
+.sched-month-body table{width:100%;border-collapse:collapse;}
+.sched-month-body thead th{padding:8px 12px;font-size:10px;font-weight:500;letter-spacing:0.08em;text-transform:uppercase;color:var(--text-faint);text-align:left;background:var(--card2);border-bottom:1px solid var(--border);}
+.sched-month-body tbody tr{border-bottom:1px solid var(--border);transition:background 0.1s;}
+.sched-month-body tbody tr:last-child{border-bottom:none;}
+.sched-month-body tbody tr:hover{background:rgba(255,255,255,0.025);}
+.sched-month-body td{padding:9px 12px;font-size:12px;vertical-align:middle;}
+.sched-month-body td.date-col{color:var(--text-dim);white-space:nowrap;font-size:11px;width:90px;}
+.sched-month-body td.tool-col{font-family:var(--display);font-weight:600;font-size:13px;}
+.sched-month-body td.amt-col{font-family:var(--display);font-weight:700;font-size:14px;color:var(--orange);text-align:right;white-space:nowrap;}
+.sched-day-divider{background:rgba(255,255,255,0.015);}
+.sched-day-divider td{padding:5px 12px;font-size:10px;color:var(--text-faint);letter-spacing:0.06em;border-bottom:1px solid var(--border);}
+
+/* Month total bar chart strip */
+.sched-bar-strip{display:flex;gap:4px;margin-bottom:20px;align-items:flex-end;height:48px;}
+.sched-bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;}
+.sched-bar{width:100%;background:var(--orange);border-radius:3px 3px 0 0;opacity:0.7;transition:opacity 0.15s,background 0.15s;min-height:2px;}
+.sched-bar-wrap:hover .sched-bar{opacity:1;}
+.sched-bar-wrap.active-mo .sched-bar{background:var(--orange);opacity:1;box-shadow:0 0 8px var(--orange-glow);}
+.sched-bar-lbl{font-size:9px;color:var(--text-faint);white-space:nowrap;}
+
+@media(max-width:900px){.sched-toolbar{gap:8px;}.sched-summary-bar{grid-template-columns:repeat(2,1fr);}}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="logo-block">
+    <div class="logo-mark"><span>AS</span></div>
+    <div class="header-titles">
+      <h1>Software <em>Subscriptions</em></h1>
+      <p>ACCESS SIGNS INC. · FINANCE SHAREPOINT</p>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="today-badge">Today: <strong id="todayLabel"></strong></div>
+    <button class="btn ghost sm" onclick="exportCSV()">⬇ Export CSV</button>
+  </div>
+</header>
+
+<div class="kpi-row" id="kpiRow"></div>
+
+<div class="tabs">
+  <button class="tab active" onclick="switchTab('week')">📅 Week View</button>
+  <button class="tab" onclick="switchTab('all')">📋 All Subscriptions</button>
+  <button class="tab" onclick="switchTab('month')">🗓 Month Calendar</button>
+  <button class="tab" onclick="switchTab('cc')">💳 By Credit Card</button>
+  <button class="tab manage-tab" onclick="switchTab('manage')">⚙ Manage Data</button>
+  <button class="tab" onclick="switchTab('schedule')">📊 12-Month Schedule</button>
+</div>
+
+<!-- WEEK -->
+<div id="tab-week">
+  <div class="controls">
+    <div class="ctrl-group"><label>Search by week of date</label><input type="date" id="weekPicker" onchange="setWeek()"></div>
+    <div class="ctrl-group"><label>Category</label><select id="filterCat" onchange="renderWeek()"><option value="">All Categories</option></select></div>
+    <div class="ctrl-group"><label>Credit Card</label><select id="filterCC" onchange="renderWeek()"><option value="">All Cards</option><option value="2030">CC ···2030</option><option value="7010">CC ···7010</option></select></div>
+    <div><button class="btn ghost" onclick="jumpToday()">This Week</button></div>
+  </div>
+  <div class="week-nav">
+    <button class="btn ghost" style="padding:7px 14px" onclick="shiftWeek(-1)">← Prev</button>
+    <div class="week-label" id="weekLabel">—</div>
+    <button class="btn ghost" style="padding:7px 14px" onclick="shiftWeek(1)">Next →</button>
+    <div class="week-total">Week total: <span id="weekTotal">$0</span></div>
+  </div>
+  <div id="weekContent"></div>
+</div>
+
+<!-- ALL -->
+<div id="tab-all" style="display:none">
+  <div class="controls" style="grid-template-columns:1fr 1fr 1fr auto">
+    <div class="ctrl-group"><label>Search</label><input type="search" id="allSearch" placeholder="Tool, vendor, admin…" oninput="renderAll()"></div>
+    <div class="ctrl-group"><label>Category</label><select id="allCat" onchange="renderAll()"><option value="">All Categories</option></select></div>
+    <div class="ctrl-group"><label>Sort by</label><select id="allSort" onchange="renderAll()"><option value="renewal">Renewal Date</option><option value="amount">Amount (High→Low)</option><option value="tool">Tool Name</option><option value="days">Days Away</option></select></div>
+    <div><button class="btn ghost" onclick="document.getElementById('allSearch').value='';renderAll()">Clear</button></div>
+  </div>
+  <div id="allContent"></div>
+</div>
+
+<!-- MONTH -->
+<div id="tab-month" style="display:none">
+  <div class="controls" style="grid-template-columns:auto 1fr auto">
+    <button class="btn ghost" style="padding:7px 14px" onclick="shiftMonth(-1)">← Prev</button>
+    <div class="week-label" id="monthLabel" style="min-width:unset">—</div>
+    <button class="btn ghost" style="padding:7px 14px" onclick="shiftMonth(1)">Next →</button>
+  </div>
+  <div id="monthContent"></div>
+</div>
+
+<!-- CC -->
+<div id="tab-cc" style="display:none">
+  <div class="cc-summary" id="ccSummary"></div>
+  <div id="ccContent"></div>
+</div>
+
+<!-- MANAGE -->
+<div id="tab-manage" style="display:none">
+  <div class="unsaved-banner" id="unsavedBanner">
+    <strong>⚠ Custom Data Active</strong>
+    <span>Your changes are saved in this browser. Export CSV to back up or share. Use "Reset" to restore original data.</span>
+    <button class="btn xs ghost" style="margin-left:auto;flex-shrink:0" onclick="resetToDefault()">↺ Reset to Defaults</button>
+  </div>
+  <div class="manage-toolbar">
+    <div class="manage-search"><input type="search" id="manageSearch" placeholder="Search tools, vendors, admins, notes…" oninput="renderManage()"></div>
+    <div style="min-width:150px">
+      <select id="manageStatus" onchange="renderManage()">
+        <option value="">All Statuses</option>
+        <option value="Active">Active</option>
+        <option value="Under Review">Under Review</option>
+        <option value="Cancelled">Cancelled</option>
+      </select>
+    </div>
+    <div style="min-width:160px">
+      <select id="manageSort" onchange="renderManage()">
+        <option value="tool">Sort: Tool Name</option>
+        <option value="renewal">Sort: Renewal Date</option>
+        <option value="amount">Sort: Amount (High→Low)</option>
+      </select>
+    </div>
+    <button class="btn" onclick="openModal(null)">+ Add Subscription</button>
+  </div>
+  <div class="manage-table-wrap">
+    <table class="manage-table">
+      <thead><tr>
+        <th>Tool / Software</th><th>Vendor</th><th>Category</th>
+        <th>Monthly (CAD)</th><th>Annual (CAD)</th><th>Billing</th><th>CC</th>
+        <th>Next Renewal</th><th>Days</th><th>Status</th><th>Admin</th><th>Actions</th>
+      </tr></thead>
+      <tbody id="manageBody"></tbody>
+    </table>
+  </div>
+  <div id="manageFooter" style="margin-top:12px;text-align:right;font-size:11px;color:var(--text-faint);"></div>
+</div>
+
+<!-- SCHEDULE -->
+<div id="tab-schedule" style="display:none">
+  <div class="sched-toolbar">
+    <div class="ctrl-group" style="min-width:180px">
+      <label>Starting month</label>
+      <input type="month" id="schedStart" onchange="setSchedStart()">
+    </div>
+    <div class="ctrl-group" style="min-width:120px">
+      <label>Months shown</label>
+      <select id="schedMonths" onchange="renderSchedule()">
+        <option value="6">6 months</option>
+        <option value="12" selected>12 months</option>
+        <option value="18">18 months</option>
+        <option value="24">24 months</option>
+      </select>
+    </div>
+    <div class="ctrl-group" style="min-width:150px">
+      <label>Filter by CC</label>
+      <select id="schedCC" onchange="renderSchedule()">
+        <option value="">All Cards</option>
+        <option value="2030">CC ···2030</option>
+        <option value="7010">CC ···7010</option>
+      </select>
+    </div>
+    <div class="ctrl-group" style="min-width:160px">
+      <label>Filter by category</label>
+      <select id="schedCat" onchange="renderSchedule()"><option value="">All Categories</option></select>
+    </div>
+    <button class="btn ghost sm" onclick="schedJumpToday()">This Month</button>
+  </div>
+
+  <!-- Annual summary bar -->
+  <div id="schedSummaryBar"></div>
+
+  <!-- Month blocks -->
+  <div id="schedContent"></div>
+</div>
+
+</div><!-- /wrap -->
+
+<!-- MODAL -->
+<div class="modal-bg" id="modalBg" onclick="handleModalBgClick(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="modalTitle">Add <em>Subscription</em></h2>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-field full">
+          <label>Tool / Software Name <span class="req">*</span></label>
+          <input type="text" id="f_tool" placeholder="e.g. Slack, HubSpot, Figma…">
+        </div>
+        <div class="form-field">
+          <label>Vendor <span class="req">*</span></label>
+          <input type="text" id="f_vendor" placeholder="e.g. Salesforce Inc.">
+        </div>
+        <div class="form-field">
+          <label>Category</label>
+          <select id="f_category">
+            <option value="">— Select —</option>
+            <option>Project Management</option><option>Productivity Suite</option>
+            <option>Accounting / Finance</option><option>HR / Payroll</option>
+            <option>Automation</option><option>Field / Production</option>
+            <option>Field Documentation</option><option>AI / Productivity</option>
+            <option>Financial Reporting</option><option>Dev / IT</option>
+            <option>CRM</option><option>Other</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label>Billing Cycle</label>
+          <select id="f_cycle">
+            <option value="">— Select —</option>
+            <option>Monthly</option><option>Annual</option><option>Quarterly</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label>Currency</label>
+          <select id="f_currency">
+            <option value="CAD">CAD</option><option value="USD">USD</option><option value="EUR">EUR</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label>Unit Cost (per billing period)</label>
+          <input type="number" id="f_unit" placeholder="0.00" step="0.01" min="0">
+          <div class="hint">Monthly amount if billed monthly. Full charge if annual/quarterly.</div>
+        </div>
+        <div class="form-field">
+          <label>Annual Cost CAD (override)</label>
+          <input type="number" id="f_annual" placeholder="Leave blank to auto-calculate" step="0.01" min="0">
+          <div class="hint">Auto = unit × 12 (monthly), ×4 (quarterly), ×1 (annual).</div>
+        </div>
+        <div class="form-field">
+          <label>Credit Card (last 4)</label>
+          <select id="f_cc">
+            <option value="">— None —</option>
+            <option value="2030">···2030</option>
+            <option value="7010">···7010</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label>Next Renewal Date</label>
+          <input type="date" id="f_renewal">
+        </div>
+        <div class="form-field">
+          <label>Department / Owner</label>
+          <input type="text" id="f_dept" placeholder="e.g. Finance, Operations / All">
+        </div>
+        <div class="form-field">
+          <label>Assigned Admin</label>
+          <input type="text" id="f_admin" placeholder="e.g. Anat Mordehay">
+        </div>
+        <div class="form-field">
+          <label># Users / Seats</label>
+          <input type="text" id="f_seats" placeholder="e.g. 1, 15, TBD">
+        </div>
+        <div class="form-field">
+          <label>Status</label>
+          <select id="f_status">
+            <option value="Active">Active</option>
+            <option value="Under Review">Under Review</option>
+            <option value="Cancelled">Cancelled</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label>Auto-Renew?</label>
+          <select id="f_autoRenew">
+            <option value="Yes">Yes</option><option value="No">No</option><option value="Unknown">Unknown</option>
+          </select>
+        </div>
+        <div class="form-field full">
+          <label>Notes</label>
+          <textarea id="f_notes" placeholder="Contract details, flags, context…"></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn" id="modalSaveBtn" onclick="saveModal()">Save Subscription</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><span id="toastIcon"></span><span id="toastMsg"></span></div>
+
+<script>
+// ═══ DEFAULT DATA ═══
+const DEFAULT_SUBS = [
+  {id:1,tool:"Monday.com",vendor:"Monday.com",category:"Project Management",seats:1,cycle:"Monthly",currency:"CAD",unit:919.80,annual:11037.60,cc:2030,renewal:"2026-04-30",dept:"Operations / All",admin:"Sylvain Codère",status:"Active",autoRenew:"Yes",notes:"Squad subdomain. Core PM + CRM platform."},
+  {id:2,tool:"Microsoft 365",vendor:"Microsoft",category:"Productivity Suite",seats:1,cycle:"Monthly",currency:"CAD",unit:13.16,annual:157.92,cc:7010,renewal:"2026-04-02",dept:"All Departments",admin:"Zack Colavecchio",status:"Active",autoRenew:"Yes",notes:"Teams, SharePoint, Outlook, OneDrive."},
+  {id:3,tool:"QuickBooks Online Adv",vendor:"Intuit",category:"Accounting / Finance",seats:1,cycle:"Monthly",currency:"CAD",unit:218.45,annual:2621.40,cc:7010,renewal:"2026-04-12",dept:"Finance",admin:"Anat Mordehay",status:"Active",autoRenew:"Yes",notes:"QBO Advanced. AP/AR, payroll reporting."},
+  {id:4,tool:"Make.com (Integromat)",vendor:"Make",category:"Automation",seats:1,cycle:"Monthly",currency:"CAD",unit:46.89,annual:562.68,cc:7010,renewal:"2026-04-14",dept:"Operations / IT",admin:"Zack Colavecchio",status:"Active",autoRenew:"Yes",notes:"6 live scenarios: Lead Gen, Daily Briefing, Cash Flow etc."},
+  {id:5,tool:"Claude (Anthropic)",vendor:"Anthropic",category:"AI / Productivity",seats:1,cycle:"Monthly",currency:"CAD",unit:15.98,annual:191.76,cc:2030,renewal:"2026-04-30",dept:"Leadership",admin:"Zack Colavecchio",status:"Active",autoRenew:"Yes",notes:"Claude Pro / API usage for AI agents and automation."},
+  {id:6,tool:"Fathom",vendor:"Fathom",category:"Financial Reporting",seats:"TBD",cycle:"Monthly",currency:"USD",unit:0,annual:0,cc:null,renewal:null,dept:"Finance",admin:"Anat Mordehay",status:"Active",autoRenew:"Yes",notes:"Zack reviews weekly. Connected to QBO."},
+  {id:7,tool:"Zapier",vendor:"Zapier",category:"Automation",seats:1,cycle:"Monthly",currency:"CAD",unit:219.10,annual:2629.20,cc:2030,renewal:"2026-05-01",dept:"",admin:"Zack Colavecchio",status:"Active",autoRenew:"Yes",notes:"This Payment Can Fluctuate based on Usage"},
+  {id:8,tool:"Microsoft 365 (Bus)",vendor:"Microsoft",category:"Productivity Suite",seats:1,cycle:"Monthly",currency:"CAD",unit:451.44,annual:5417.28,cc:7010,renewal:"2026-04-05",dept:"",admin:"Zack Colavecchio",status:"Active",autoRenew:"Yes",notes:""},
+  {id:9,tool:"Microsoft 365 (Std)",vendor:"Microsoft",category:"Productivity Suite",seats:1,cycle:"Monthly",currency:"CAD",unit:97.90,annual:1174.80,cc:7010,renewal:"2026-04-05",dept:"",admin:"Zack Colavecchio",status:"Active",autoRenew:"Yes",notes:""},
+  {id:10,tool:"SAI SUB - Flexi",vendor:"SAI",category:"Productivity Suite",seats:1,cycle:"Monthly",currency:"CAD",unit:94.99,annual:1139.88,cc:7010,renewal:"2026-04-05",dept:"",admin:"Zack Colavecchio",status:"Active",autoRenew:"Yes",notes:""},
+  {id:11,tool:"ONYX Graphics",vendor:"ONYX",category:"Productivity Suite",seats:null,cycle:"Monthly",currency:"CAD",unit:143.20,annual:1718.40,cc:7010,renewal:"2026-04-13",dept:"",admin:"Zack Colavecchio",status:"Active",autoRenew:"Yes",notes:""},
+  {id:12,tool:"Microsoft (Ent)",vendor:"Microsoft",category:"Productivity Suite",seats:null,cycle:"Monthly",currency:"CAD",unit:14.73,annual:176.76,cc:7010,renewal:"2026-04-10",dept:"",admin:"Zack Colavecchio",status:"Active",autoRenew:"Yes",notes:""},
+  {id:13,tool:"Service Channel",vendor:"Service Channel",category:"Other",seats:1,cycle:"Monthly",currency:"CAD",unit:16.69,annual:200.28,cc:2030,renewal:"2026-04-11",dept:"",admin:"Zack Colavecchio",status:"Active",autoRenew:"Yes",notes:""},
+  {id:14,tool:"SAI SUB",vendor:"SAI",category:"Productivity Suite",seats:1,cycle:"Monthly",currency:"CAD",unit:155.99,annual:1871.88,cc:7010,renewal:"2026-04-12",dept:"",admin:"Zack Colavecchio",status:"Active",autoRenew:"Yes",notes:""},
+  {id:15,tool:"Atera (Remote)",vendor:"Atera",category:"Other",seats:1,cycle:"Monthly",currency:"CAD",unit:71.50,annual:858.00,cc:2030,renewal:"2026-04-10",dept:"",admin:"Zack Colavecchio",status:"Active",autoRenew:"Yes",notes:"Remote Access"},
+  {id:16,tool:"LastPass",vendor:"Last Pass",category:"Other",seats:1,cycle:"Monthly",currency:"CAD",unit:58.64,annual:703.68,cc:7010,renewal:"2026-04-25",dept:"",admin:"Zack Colavecchio",status:"Active",autoRenew:"Yes",notes:""},
+  {id:17,tool:"Scribe",vendor:"Scribe",category:"Productivity Suite",seats:1,cycle:"Monthly",currency:"CAD",unit:39.87,annual:478.44,cc:7010,renewal:"2026-04-21",dept:"",admin:"Zack Colavecchio",status:"Active",autoRenew:"Yes",notes:""},
+  {id:18,tool:"Adobe",vendor:"Adobe",category:"Productivity Suite",seats:1,cycle:"Monthly",currency:"CAD",unit:939.05,annual:11268.60,cc:2030,renewal:"2026-04-01",dept:"",admin:"Zack Colavecchio",status:"Active",autoRenew:"Yes",notes:""},
+  {id:19,tool:"Microsoft (Add-on)",vendor:"Microsoft",category:"Productivity Suite",seats:1,cycle:"Monthly",currency:"CAD",unit:52.64,annual:631.68,cc:7010,renewal:"2026-04-30",dept:"",admin:"Zack Colavecchio",status:"Active",autoRenew:"Yes",notes:""},
+  {id:20,tool:"Atera (IT Mgmt)",vendor:"Atera",category:"Dev / IT",seats:1,cycle:"Monthly",currency:"CAD",unit:279.00,annual:3348.00,cc:2030,renewal:"2026-04-19",dept:"",admin:"Zack Colavecchio",status:"Active",autoRenew:"Yes",notes:""},
+  {id:21,tool:"Wisestamp",vendor:"Wisestamp",category:"Other",seats:1,cycle:"Annual",currency:"CAD",unit:832.94,annual:832.94,cc:2030,renewal:"2026-12-06",dept:"",admin:"Zack Colavecchio",status:"Active",autoRenew:"Yes",notes:"599.70 USD"},
+  {id:22,tool:"Corel",vendor:"Corel",category:"Productivity Suite",seats:null,cycle:null,currency:null,unit:0,annual:0,cc:null,renewal:null,dept:"",admin:"",status:"Under Review",autoRenew:"Unknown",notes:""},
+  {id:23,tool:"Quickbooks Online (HoldCo)",vendor:"Intuit",category:"Accounting / Finance",seats:1,cycle:"Monthly",currency:"CAD",unit:74.73,annual:896.76,cc:2030,renewal:"2026-04-01",dept:"",admin:"Zack Colavecchio",status:"Active",autoRenew:"Yes",notes:"Hold Co Quickbooks Subscription"},
+  {id:24,tool:"Prodosec",vendor:"Prodosec",category:"Other",seats:1,cycle:"Monthly",currency:"CAD",unit:305.85,annual:3670.20,cc:7010,renewal:"2026-04-12",dept:"",admin:"Zack Colavecchio",status:"Active",autoRenew:"Yes",notes:""},
+  {id:25,tool:"GoDaddy (Basic)",vendor:"GoDaddy",category:"Other",seats:1,cycle:"Monthly",currency:"CAD",unit:16.09,annual:193.08,cc:2030,renewal:"2026-04-19",dept:"",admin:"Zack Colavecchio",status:"Active",autoRenew:"Yes",notes:""},
+  {id:26,tool:"GoDaddy (Premium)",vendor:"GoDaddy",category:"Other",seats:1,cycle:"Monthly",currency:"CAD",unit:104.23,annual:1250.76,cc:2030,renewal:"2026-04-19",dept:"",admin:"Zack Colavecchio",status:"Active",autoRenew:"Yes",notes:""},
+  {id:27,tool:"Miro",vendor:"Miro",category:"Productivity Suite",seats:1,cycle:"Monthly",currency:"CAD",unit:15.80,annual:189.60,cc:2030,renewal:"2026-04-16",dept:"",admin:"Zack Colavecchio",status:"Active",autoRenew:"Yes",notes:""},
+];
+
+// ═══ PERSISTENCE ═══
+const STORAGE_KEY = 'as_subs_v2';
+let SUBS = [], nextId = 200, editingId = null, pendingDeleteId = null;
+
+function loadData(){
+  try {
+    const r = localStorage.getItem(STORAGE_KEY);
+    if(r){ const p=JSON.parse(r); SUBS=p.subs; nextId=p.nextId||200; return; }
+  } catch(e){}
+  SUBS = DEFAULT_SUBS.map(s=>({...s}));
+  nextId = 200;
+}
+function saveData(){ localStorage.setItem(STORAGE_KEY, JSON.stringify({subs:SUBS, nextId})); }
+function isModified(){ return !!localStorage.getItem(STORAGE_KEY); }
+function resetToDefault(){
+  if(!confirm('Reset all data to original defaults? This will undo all additions and edits.')) return;
+  localStorage.removeItem(STORAGE_KEY);
+  loadData();
+  refreshAll();
+  showToast('🔄','Data reset to defaults');
+}
+
+// ═══ HELPERS ═══
+const today = new Date(); today.setHours(0,0,0,0);
+function parseDate(s){ if(!s) return null; const d=new Date(s+'T00:00:00'); return isNaN(d)?null:d; }
+function fmt(d){ if(!d) return '—'; return d.toLocaleDateString('en-CA',{month:'short',day:'numeric',year:'numeric'}); }
+function fmtMoney(n){ if(!n&&n!==0) return '$0.00'; return '$'+n.toLocaleString('en-CA',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function fmtShort(n){ if(!n) return '$0'; return '$'+n.toLocaleString('en-CA',{minimumFractionDigits:0,maximumFractionDigits:2}); }
+function daysUntil(d){ if(!d) return null; return Math.round((d-today)/86400000); }
+function startOfWeek(d){ const r=new Date(d); r.setDate(r.getDate()-r.getDay()); r.setHours(0,0,0,0); return r; }
+function endOfWeek(d){ const s=startOfWeek(d),e=new Date(s); e.setDate(s.getDate()+6); return e; }
+function addDays(d,n){ const r=new Date(d); r.setDate(r.getDate()+n); return r; }
+function urgCls(days){ if(days===null) return 'far'; if(days<=0) return 'today'; if(days<=30) return 'urgent'; if(days<=90) return 'warn'; return 'ok'; }
+function daysPill(days){
+  if(days===null) return '<span class="days-pill far">—</span>';
+  const c=urgCls(days), l=days===0?'TODAY':days<0?`${Math.abs(days)}d ago`:`${days}d`;
+  return `<span class="days-pill ${c}">${l}</span>`;
+}
+function ccChip(cc){ if(!cc) return '<span class="cc-chip">—</span>'; return `<span class="cc-chip cc-${cc}">···${cc}</span>`; }
+function cycleBadge(c){ if(!c) return ''; return `<span class="badge cycle">${c}</span>`; }
+function statusBadge(s){
+  if(s==='Active') return `<span class="badge active">Active</span>`;
+  if(s==='Cancelled') return `<span class="badge urgent">Cancelled</span>`;
+  return `<span class="badge inactive">${s||'—'}</span>`;
+}
+function calcAnnual(s){
+  if(s.annual) return s.annual;
+  if(!s.unit) return 0;
+  if(s.cycle==='Monthly') return s.unit*12;
+  if(s.cycle==='Quarterly') return s.unit*4;
+  return s.unit;
+}
+function esc(v){ return String(v||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+// ═══ OCCURRENCE ENGINE ═══
+// Returns all projected payment dates for a subscription between fromDate and toDate.
+// Respects billing cycle (Monthly, Quarterly, Annual) and anchors on the renewal day-of-month.
+function getOccurrences(sub, fromDate, toDate) {
+  if(sub.status !== 'Active' || !sub.renewal || !sub.unit) return [];
+  const anchor = parseDate(sub.renewal);
+  if(!anchor) return [];
+  const cycle = sub.cycle;
+  if(!cycle) return [];
+
+  const results = [];
+  const dayOfMonth = anchor.getDate(); // e.g. the 12th
+
+  // Step size in months
+  const step = cycle === 'Monthly' ? 1 : cycle === 'Quarterly' ? 3 : 12;
+
+  // Find the first occurrence >= anchor that falls within [fromDate, toDate]
+  // Start from anchor and walk forward, or back, to get into range
+  let yr = anchor.getFullYear();
+  let mo = anchor.getMonth(); // 0-indexed
+
+  // Walk forward from anchor until we hit or pass fromDate
+  // Cap at 5 years to avoid infinite loops
+  const cap = new Date(fromDate.getFullYear() + 5, fromDate.getMonth(), 1);
+
+  // Build candidate date: same day-of-month, clamped to last day of that month
+  function candidate(y, m) {
+    const lastDay = new Date(y, m + 1, 0).getDate();
+    return new Date(y, m, Math.min(dayOfMonth, lastDay));
+  }
+
+  // If anchor is already past toDate, no occurrences
+  if(anchor > toDate) return [];
+
+  // Start from anchor month, walk forward month-by-month in cycle steps
+  // First find the starting point: the earliest candidate >= fromDate
+  // We step from anchor forward
+  let c = candidate(yr, mo);
+
+  // Walk backward if anchor is after fromDate range start (shouldn't happen often)
+  // Actually walk forward from anchor until we find one in range or pass toDate
+  while(c < fromDate && c < cap) {
+    mo += step;
+    while(mo > 11) { mo -= 12; yr++; }
+    c = candidate(yr, mo);
+  }
+
+  // Now collect all occurrences in [fromDate, toDate]
+  let safety = 0;
+  while(c <= toDate && safety < 500) {
+    if(c >= fromDate) results.push(new Date(c));
+    mo += step;
+    while(mo > 11) { mo -= 12; yr++; }
+    c = candidate(yr, mo);
+    safety++;
+  }
+
+  return results;
+}
+
+// Get all projected payment events (flat list) in a date range.
+// Each event: { sub, date, amount }
+function getPaymentEvents(fromDate, toDate) {
+  const events = [];
+  SUBS.forEach(sub => {
+    const occ = getOccurrences(sub, fromDate, toDate);
+    occ.forEach(d => events.push({ sub, date: d, amount: sub.unit || 0 }));
+  });
+  events.sort((a, b) => a.date - b.date);
+  return events;
+}
+
+// ═══ STATE ═══
+let currentWeekStart = startOfWeek(today);
+let currentMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+let scheduleStartMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+let activeTab = 'week';
+
+// ═══ INIT ═══
+function init(){
+  loadData();
+  document.getElementById('todayLabel').textContent = fmt(today);
+  const cats = [...new Set(DEFAULT_SUBS.map(s=>s.category).filter(Boolean))].sort();
+  ['filterCat','allCat','schedCat'].forEach(id=>{
+    const sel=document.getElementById(id);
+    if(!sel) return;
+    cats.forEach(c=>{ const o=document.createElement('option'); o.value=c; o.textContent=c; sel.appendChild(o); });
+  });
+  document.getElementById('weekPicker').value = today.toISOString().slice(0,10);
+  // Init schedule month picker
+  const sm=document.getElementById('schedStart');
+  if(sm) sm.value=`${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}`;
+  refreshAll();
+}
+
+function refreshAll(){
+  renderKPIs();
+  renderWeek();
+  if(activeTab==='all') renderAll();
+  if(activeTab==='month') renderMonth();
+  if(activeTab==='cc') renderCC();
+  if(activeTab==='manage') renderManage();
+  if(activeTab==='schedule') renderSchedule();
+  if(banner) banner.classList.toggle('show', isModified());
+}
+
+// ═══ KPIs ═══
+function renderKPIs(){
+  const active=SUBS.filter(s=>s.status==='Active');
+  const monthlyTotal=active.filter(s=>s.cycle==='Monthly').reduce((a,s)=>a+(s.unit||0),0);
+  const annualTotal=active.reduce((a,s)=>a+calcAnnual(s),0);
+  const withDates=active.filter(s=>s.renewal);
+  const u30=withDates.filter(s=>{ const d=daysUntil(parseDate(s.renewal)); return d!==null&&d>=0&&d<=30; });
+  const w90=withDates.filter(s=>{ const d=daysUntil(parseDate(s.renewal)); return d!==null&&d>30&&d<=90; });
+  const ws=startOfWeek(today),we=endOfWeek(today);
+  const wkEvents=getPaymentEvents(ws,we);
+  const wk=wkEvents; // events not subs
+  const wkSpend=wkEvents.reduce((a,e)=>a+(e.amount||0),0);
+  document.getElementById('kpiRow').innerHTML=`
+    <div class="kpi"><div class="kpi-label">Active Subscriptions</div><div class="kpi-value">${active.length}</div><div class="kpi-sub">of ${SUBS.length} total</div></div>
+    <div class="kpi urgent"><div class="kpi-label">Renew ≤30 days</div><div class="kpi-value urgent">${u30.length}</div><div class="kpi-sub">Immediate attention</div></div>
+    <div class="kpi warn"><div class="kpi-label">Renew 31–90 days</div><div class="kpi-value warn">${w90.length}</div><div class="kpi-sub">Plan ahead</div></div>
+    <div class="kpi"><div class="kpi-label">Monthly Spend (CAD)</div><div class="kpi-value" style="font-size:22px">${fmtShort(monthlyTotal)}</div><div class="kpi-sub">active subs</div></div>
+    <div class="kpi ok"><div class="kpi-label">Annual Spend (CAD)</div><div class="kpi-value ok" style="font-size:20px">${fmtShort(annualTotal)}</div><div class="kpi-sub">all active</div></div>
+    <div class="kpi"><div class="kpi-label">This Week Due</div><div class="kpi-value" style="font-size:20px">${fmtShort(wkSpend)}</div><div class="kpi-sub">${wkEvents.length} payment${wkEvents.length!==1?'s':''}</div></div>
+  `;
+}
+
+// ═══ WEEK ═══
+function setWeek(){ const v=document.getElementById('weekPicker').value; if(v){currentWeekStart=startOfWeek(new Date(v+'T00:00:00'));renderWeek();} }
+function shiftWeek(d){ currentWeekStart=addDays(currentWeekStart,d*7); document.getElementById('weekPicker').value=currentWeekStart.toISOString().slice(0,10); renderWeek(); }
+function jumpToday(){ currentWeekStart=startOfWeek(today); document.getElementById('weekPicker').value=today.toISOString().slice(0,10); renderWeek(); }
+
+function renderWeek(){
+  const ws=startOfWeek(currentWeekStart),we=endOfWeek(currentWeekStart);
+  const catF=document.getElementById('filterCat').value, ccF=document.getElementById('filterCC').value;
+  document.getElementById('weekLabel').textContent=`${fmt(ws)} — ${fmt(we)}`;
+
+  let events=getPaymentEvents(ws,we);
+  if(catF) events=events.filter(e=>e.sub.category===catF);
+  if(ccF) events=events.filter(e=>String(e.sub.cc)===ccF);
+
+  document.getElementById('weekTotal').textContent=fmtShort(events.reduce((a,e)=>a+(e.amount||0),0));
+
+  // Group by ISO date string
+  const byDay={};
+  events.forEach(e=>{
+    const dk=e.date.toISOString().slice(0,10);
+    if(!byDay[dk]) byDay[dk]=[];
+    byDay[dk].push(e);
+  });
+
+  let html='';
+  if(!events.length){ html=`<div class="empty"><div class="icon">📅</div><p>No payments due this week</p></div>`; }
+  else {
+    Object.keys(byDay).sort().forEach(dk=>{
+      const di=byDay[dk], dt=di.reduce((a,e)=>a+(e.amount||0),0);
+      const rd=parseDate(dk), days_=daysUntil(rd), urg=urgCls(days_);
+      html+=`<div class="section-hdr" style="margin-top:20px">
+        <h2>${rd.toLocaleDateString('en-CA',{weekday:'long',month:'long',day:'numeric'})}</h2>
+        ${days_===0?'<span class="badge urgent">TODAY</span>':''}
+        <div class="count">${di.length}</div><div class="line"></div>
+        <span style="font-family:var(--display);font-weight:700;color:var(--orange);font-size:13px">${fmtShort(dt)}</span>
+      </div>
+      <div class="table-wrap"><table><thead><tr>
+        <th>Tool / Software</th><th>Vendor</th><th>Category</th><th>Payment</th><th>Annual (CAD)</th><th>Billing</th><th>CC</th><th>Admin</th><th>Notes</th>
+      </tr></thead><tbody>`;
+      di.forEach(({sub:s,amount})=>{
+        const rc=urg==='today'||urg==='urgent'?'urgent':urg==='warn'?'warn':'';
+        html+=`<tr class="${rc}"><td class="tool-name">${esc(s.tool)}</td><td>${esc(s.vendor)}</td>
+          <td><span class="badge active" style="font-size:10px">${esc(s.category||'—')}</span></td>
+          <td class="amount">${amount?fmtMoney(amount):'—'}</td>
+          <td class="amount annual">${calcAnnual(s)?fmtShort(calcAnnual(s)):'—'}</td>
+          <td>${cycleBadge(s.cycle)}</td><td>${ccChip(s.cc)}</td>
+          <td style="color:var(--text-dim)">${esc(s.admin||'—')}</td>
+          <td style="color:var(--text-faint);font-size:11px;max-width:180px">${esc(s.notes||'')}</td>
+        </tr>`;
+      });
+      html+='</tbody></table></div>';
+    });
+  }
+  document.getElementById('weekContent').innerHTML=html;
+}
+
+// ═══ ALL ═══
+function renderAll(){
+  const q=document.getElementById('allSearch').value.toLowerCase();
+  const catF=document.getElementById('allCat').value, sb=document.getElementById('allSort').value;
+  let items=SUBS.filter(s=>{
+    if(catF&&s.category!==catF) return false;
+    if(q){ const h=[s.tool,s.vendor,s.admin,s.notes,s.category].join(' ').toLowerCase(); if(!h.includes(q)) return false; }
+    return true;
+  });
+  if(sb==='renewal') items.sort((a,b)=>{ const da=parseDate(a.renewal),db=parseDate(b.renewal); if(!da) return 1; if(!db) return -1; return da-db; });
+  else if(sb==='amount') items.sort((a,b)=>(b.unit||0)-(a.unit||0));
+  else if(sb==='tool') items.sort((a,b)=>a.tool.localeCompare(b.tool));
+  else items.sort((a,b)=>{ const da=daysUntil(parseDate(a.renewal)),db=daysUntil(parseDate(b.renewal)); if(da===null) return 1; if(db===null) return -1; return da-db; });
+  let html='';
+  if(!items.length){ html=`<div class="empty"><div class="icon">🔍</div><p>No matching subscriptions</p></div>`; }
+  else {
+    const total=items.filter(s=>s.status==='Active').reduce((a,s)=>a+(s.unit||0),0);
+    html+=`<div class="section-hdr"><h2>All Subscriptions</h2><div class="count">${items.length}</div><div class="line"></div>
+      <span style="font-family:var(--display);font-weight:700;color:var(--orange);font-size:13px">Monthly: ${fmtShort(total)}</span></div>
+    <div class="table-wrap"><table><thead><tr>
+      <th>Tool / Software</th><th>Vendor</th><th>Category</th><th>Monthly Charge</th><th>Annual (CAD)</th><th>Next Renewal</th><th>Days Away</th><th>Billing</th><th>CC</th><th>Status</th><th>Admin</th>
+    </tr></thead><tbody>`;
+    items.forEach(s=>{
+      const rd=parseDate(s.renewal),days_=daysUntil(rd),urg=urgCls(days_);
+      const rc=urg==='today'||urg==='urgent'?'urgent':urg==='warn'?'warn':'';
+      html+=`<tr class="${rc}"><td class="tool-name">${esc(s.tool)}</td><td>${esc(s.vendor)}</td>
+        <td><span class="badge active" style="font-size:10px">${esc(s.category||'—')}</span></td>
+        <td class="amount">${s.unit?fmtMoney(s.unit):'—'}</td>
+        <td class="amount annual">${calcAnnual(s)?fmtShort(calcAnnual(s)):'—'}</td>
+        <td style="white-space:nowrap">${fmt(rd)}</td><td>${daysPill(days_)}</td>
+        <td>${cycleBadge(s.cycle)}</td><td>${ccChip(s.cc)}</td>
+        <td>${statusBadge(s.status)}</td>
+        <td style="color:var(--text-dim)">${esc(s.admin||'—')}</td>
+      </tr>`;
+    });
+    html+='</tbody></table></div>';
+  }
+  document.getElementById('allContent').innerHTML=html;
+}
+
+// ═══ MONTH ═══
+function shiftMonth(d){ currentMonth=new Date(currentMonth.getFullYear(),currentMonth.getMonth()+d,1); renderMonth(); }
+function renderMonth(){
+  const yr=currentMonth.getFullYear(),mo=currentMonth.getMonth();
+  document.getElementById('monthLabel').textContent=currentMonth.toLocaleDateString('en-CA',{month:'long',year:'numeric'});
+  const firstDay=new Date(yr,mo,1).getDay(), dim=new Date(yr,mo+1,0).getDate();
+  const fromDate=new Date(yr,mo,1), toDate=new Date(yr,mo,dim);
+
+  // Use occurrence engine
+  const events=getPaymentEvents(fromDate,toDate);
+  const byDay={};
+  events.forEach(e=>{
+    const d=e.date.getDate();
+    if(!byDay[d]) byDay[d]=[];
+    byDay[d].push(e);
+  });
+
+  let html='<div class="month-grid">';
+  ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].forEach(d=>html+=`<div class="month-day header">${d}</div>`);
+  for(let i=0;i<firstDay;i++) html+='<div class="month-day empty"></div>';
+  for(let d=1;d<=dim;d++){
+    const isT=today.getFullYear()===yr&&today.getMonth()===mo&&today.getDate()===d;
+    const evs=byDay[d]||[], dt=evs.reduce((a,e)=>a+(e.amount||0),0);
+    html+=`<div class="month-day${isT?' today-day':''}"><div class="day-num">${d}</div>
+      ${evs.length?`<div class="day-sub">${fmtShort(dt)}</div>`:''}
+      ${evs.map(e=>`<div class="day-item" title="${esc(e.sub.tool)} — ${fmtMoney(e.amount)}">${esc(e.sub.tool)}</div>`).join('')}
+    </div>`;
+  }
+  html+='</div>';
+  const mt=events.reduce((a,e)=>a+(e.amount||0),0);
+  html+=`<div style="margin-top:16px;text-align:right;color:var(--text-dim);font-size:12px">${events.length} payments this month — <span style="color:var(--orange);font-family:var(--display);font-weight:700">${fmtShort(mt)} CAD</span></div>`;
+  document.getElementById('monthContent').innerHTML=html;
+}
+
+// ═══ CC ═══
+function renderCC(){
+  const active=SUBS.filter(s=>s.status==='Active');
+  const cc2030=active.filter(s=>Number(s.cc)===2030), cc7010=active.filter(s=>Number(s.cc)===7010), ccNone=active.filter(s=>!s.cc);
+  const s2030m=cc2030.reduce((a,s)=>a+(s.unit||0),0), s7010m=cc7010.reduce((a,s)=>a+(s.unit||0),0);
+  const s2030a=cc2030.reduce((a,s)=>a+calcAnnual(s),0), s7010a=cc7010.reduce((a,s)=>a+calcAnnual(s),0);
+  document.getElementById('ccSummary').innerHTML=`
+    <div class="cc-card"><h3><span class="cc-chip cc-2030">···2030</span></h3><div class="cc-total" style="color:#ff8c5a">${fmtShort(s2030m)}<span style="font-size:14px;color:var(--text-dim);font-weight:400">/mo</span></div><div class="cc-items">${cc2030.length} subscriptions · ${fmtShort(s2030a)}/yr</div></div>
+    <div class="cc-card"><h3><span class="cc-chip cc-7010">···7010</span></h3><div class="cc-total" style="color:#7eb8ff">${fmtShort(s7010m)}<span style="font-size:14px;color:var(--text-dim);font-weight:400">/mo</span></div><div class="cc-items">${cc7010.length} subscriptions · ${fmtShort(s7010a)}/yr</div></div>
+  `;
+  function ccTbl(items,title,chip){
+    if(!items.length) return '';
+    items.sort((a,b)=>(b.unit||0)-(a.unit||0));
+    const total=items.reduce((a,s)=>a+(s.unit||0),0);
+    return `<div class="section-hdr" style="margin-top:24px"><h2>${title}</h2>${chip}<div class="count">${items.length}</div><div class="line"></div><span style="font-family:var(--display);font-weight:700;color:var(--orange)">${fmtShort(total)}/mo</span></div>
+    <div class="table-wrap"><table><thead><tr><th>Tool</th><th>Vendor</th><th>Category</th><th>Monthly</th><th>Annual</th><th>Next Renewal</th><th>Days</th><th>Admin</th></tr></thead><tbody>
+    ${items.map(s=>{
+      const rd=parseDate(s.renewal),days_=daysUntil(rd),urg=urgCls(days_);
+      const rc=urg==='today'||urg==='urgent'?'urgent':urg==='warn'?'warn':'';
+      return `<tr class="${rc}"><td class="tool-name">${esc(s.tool)}</td><td>${esc(s.vendor)}</td><td><span class="badge active" style="font-size:10px">${esc(s.category||'—')}</span></td><td class="amount">${s.unit?fmtMoney(s.unit):'—'}</td><td class="amount annual">${calcAnnual(s)?fmtShort(calcAnnual(s)):'—'}</td><td style="white-space:nowrap">${fmt(rd)}</td><td>${daysPill(days_)}</td><td style="color:var(--text-dim)">${esc(s.admin||'—')}</td></tr>`;
+    }).join('')}
+    </tbody></table></div>`;
+  }
+  document.getElementById('ccContent').innerHTML=
+    ccTbl(cc2030,'CC ···2030','<span class="cc-chip cc-2030" style="margin-left:8px">···2030</span>')+
+    ccTbl(cc7010,'CC ···7010','<span class="cc-chip cc-7010" style="margin-left:8px">···7010</span>')+
+    (ccNone.length?ccTbl(ccNone,'No CC Assigned',''):'');
+}
+
+// ═══ MANAGE ═══
+function renderManage(){
+  const q=document.getElementById('manageSearch').value.toLowerCase();
+  const stF=document.getElementById('manageStatus').value, sb=document.getElementById('manageSort').value;
+  let items=[...SUBS].filter(s=>{
+    if(stF&&s.status!==stF) return false;
+    if(q){ const h=[s.tool,s.vendor,s.admin,s.notes,s.category,s.dept].join(' ').toLowerCase(); if(!h.includes(q)) return false; }
+    return true;
+  });
+  if(sb==='tool') items.sort((a,b)=>a.tool.localeCompare(b.tool));
+  else if(sb==='renewal') items.sort((a,b)=>{ const da=parseDate(a.renewal),db=parseDate(b.renewal); if(!da) return 1; if(!db) return -1; return da-db; });
+  else items.sort((a,b)=>(b.unit||0)-(a.unit||0));
+
+  const monthlyActive=SUBS.filter(s=>s.status==='Active'&&s.cycle==='Monthly').reduce((a,s)=>a+(s.unit||0),0);
+
+  document.getElementById('manageBody').innerHTML=items.map(s=>{
+    const rd=parseDate(s.renewal),days_=daysUntil(rd),urg=urgCls(days_);
+    const rc=urg==='today'||urg==='urgent'?'urgent':urg==='warn'?'warn':'';
+    const dimmed=s.status==='Cancelled'?'opacity:0.4;':'';
+    return `<tr class="${rc}" style="${dimmed}">
+      <td class="tool-name" style="max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(s.tool)}">${esc(s.tool)}</td>
+      <td style="color:var(--text-dim);font-size:11px">${esc(s.vendor)}</td>
+      <td style="font-size:10px;color:var(--text-faint)">${esc(s.category||'—')}</td>
+      <td class="amount" style="font-size:13px">${s.unit?fmtMoney(s.unit):'—'}</td>
+      <td class="amount annual">${calcAnnual(s)?fmtShort(calcAnnual(s)):'—'}</td>
+      <td>${cycleBadge(s.cycle)}</td>
+      <td>${ccChip(s.cc)}</td>
+      <td style="white-space:nowrap;font-size:11px">${fmt(rd)}</td>
+      <td>${daysPill(days_)}</td>
+      <td>${statusBadge(s.status)}</td>
+      <td style="color:var(--text-dim);font-size:11px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(s.admin||'—')}</td>
+      <td>
+        <div class="action-cell">
+          <button class="btn xs ghost" onclick="openModal(${s.id})">✏ Edit</button>
+          <button class="btn xs danger" id="delbtn-${s.id}" onclick="confirmDelete(${s.id})">🗑</button>
+          <div class="del-confirm" id="delconfirm-${s.id}">
+            <span>Delete?</span>
+            <button class="btn xs danger" onclick="doDelete(${s.id})">Yes</button>
+            <button class="btn xs ghost" onclick="cancelDelete(${s.id})">No</button>
+          </div>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+
+  document.getElementById('manageFooter').innerHTML=
+    `${items.length} of ${SUBS.length} rows shown &nbsp;·&nbsp; Active monthly total: <strong style="color:var(--orange)">${fmtShort(monthlyActive)}</strong>`;
+
+  document.getElementById('unsavedBanner').classList.toggle('show', isModified());
+}
+
+// ═══ DELETE ═══
+function confirmDelete(id){
+  if(pendingDeleteId&&pendingDeleteId!==id) cancelDelete(pendingDeleteId);
+  pendingDeleteId=id;
+  const btn=document.getElementById(`delbtn-${id}`);
+  const conf=document.getElementById(`delconfirm-${id}`);
+  if(btn) btn.style.display='none';
+  if(conf) conf.classList.add('show');
+}
+function cancelDelete(id){
+  pendingDeleteId=null;
+  const btn=document.getElementById(`delbtn-${id}`);
+  const conf=document.getElementById(`delconfirm-${id}`);
+  if(btn) btn.style.display='';
+  if(conf) conf.classList.remove('show');
+}
+function doDelete(id){
+  const s=SUBS.find(x=>x.id===id);
+  SUBS=SUBS.filter(x=>x.id!==id);
+  saveData(); refreshAll();
+  showToast('🗑',`"${s?.tool}" removed`);
+}
+
+// ═══ MODAL ═══
+function openModal(id){
+  editingId=id;
+  const isEdit=id!==null;
+  document.getElementById('modalTitle').innerHTML=isEdit?`Edit <em>Subscription</em>`:`Add <em>Subscription</em>`;
+  document.getElementById('modalSaveBtn').textContent=isEdit?'Save Changes':'Add Subscription';
+
+  // Clear
+  ['tool','vendor','category','cycle','unit','annual','cc','renewal','dept','admin','seats','notes'].forEach(f=>{
+    const el=document.getElementById('f_'+f); if(el) el.value='';
+  });
+  document.getElementById('f_currency').value='CAD';
+  document.getElementById('f_status').value='Active';
+  document.getElementById('f_autoRenew').value='Yes';
+
+  if(isEdit){
+    const s=SUBS.find(x=>x.id===id); if(!s) return;
+    document.getElementById('f_tool').value=s.tool||'';
+    document.getElementById('f_vendor').value=s.vendor||'';
+    document.getElementById('f_category').value=s.category||'';
+    document.getElementById('f_cycle').value=s.cycle||'';
+    document.getElementById('f_currency').value=s.currency||'CAD';
+    document.getElementById('f_unit').value=s.unit||'';
+    document.getElementById('f_annual').value=s.annual||'';
+    document.getElementById('f_cc').value=s.cc||'';
+    document.getElementById('f_renewal').value=s.renewal||'';
+    document.getElementById('f_dept').value=s.dept||'';
+    document.getElementById('f_admin').value=s.admin||'';
+    document.getElementById('f_seats').value=s.seats||'';
+    document.getElementById('f_status').value=s.status||'Active';
+    document.getElementById('f_autoRenew').value=s.autoRenew||'Yes';
+    document.getElementById('f_notes').value=s.notes||'';
+  }
+  document.getElementById('modalBg').classList.add('open');
+  setTimeout(()=>document.getElementById('f_tool').focus(),80);
+}
+
+function closeModal(){
+  document.getElementById('modalBg').classList.remove('open');
+  editingId=null;
+}
+
+function handleModalBgClick(e){ if(e.target===document.getElementById('modalBg')) closeModal(); }
+
+function saveModal(){
+  const tool=document.getElementById('f_tool').value.trim();
+  const vendor=document.getElementById('f_vendor').value.trim();
+  if(!tool){ showToast('⚠','Tool name is required'); document.getElementById('f_tool').focus(); return; }
+  if(!vendor){ showToast('⚠','Vendor is required'); document.getElementById('f_vendor').focus(); return; }
+
+  const unit=parseFloat(document.getElementById('f_unit').value)||0;
+  const cycle=document.getElementById('f_cycle').value;
+  let annual=parseFloat(document.getElementById('f_annual').value)||0;
+  if(!annual&&unit){
+    if(cycle==='Monthly') annual=Math.round(unit*12*100)/100;
+    else if(cycle==='Quarterly') annual=Math.round(unit*4*100)/100;
+    else annual=unit;
+  }
+  const ccRaw=document.getElementById('f_cc').value;
+  const cc=ccRaw?parseInt(ccRaw):null;
+
+  const rec={
+    tool, vendor,
+    category: document.getElementById('f_category').value,
+    cycle, currency: document.getElementById('f_currency').value,
+    unit, annual, cc,
+    renewal: document.getElementById('f_renewal').value||null,
+    dept: document.getElementById('f_dept').value.trim(),
+    admin: document.getElementById('f_admin').value.trim(),
+    seats: document.getElementById('f_seats').value.trim(),
+    status: document.getElementById('f_status').value,
+    autoRenew: document.getElementById('f_autoRenew').value,
+    notes: document.getElementById('f_notes').value.trim(),
+  };
+
+  if(editingId!==null){
+    const idx=SUBS.findIndex(x=>x.id===editingId);
+    if(idx>-1){ SUBS[idx]={...SUBS[idx],...rec}; showToast('✅',`"${tool}" updated`); }
+  } else {
+    rec.id=nextId++;
+    SUBS.push(rec);
+    showToast('✅',`"${tool}" added`);
+  }
+
+  saveData();
+  closeModal();
+  refreshAll();
+}
+
+// ═══ EXPORT CSV ═══
+function exportCSV(){
+  const cols=['tool','vendor','category','seats','cycle','currency','unit','annual','cc','renewal','dept','admin','status','autoRenew','notes'];
+  const csv=[cols.join(','), ...SUBS.map(s=>cols.map(c=>'"'+String(s[c]===null||s[c]===undefined?'':s[c]).replace(/"/g,'""')+'"').join(','))].join('\n');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+  a.download=`access-signs-subscriptions-${today.toISOString().slice(0,10)}.csv`;
+  a.click();
+  showToast('⬇','CSV downloaded');
+}
+
+// ═══ TOAST ═══
+let _tt=null;
+function showToast(icon,msg){
+  document.getElementById('toastIcon').textContent=icon;
+  document.getElementById('toastMsg').textContent=msg;
+  const t=document.getElementById('toast');
+  t.classList.add('show');
+  if(_tt) clearTimeout(_tt);
+  _tt=setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+// ═══ 12-MONTH SCHEDULE ═══
+function setSchedStart(){
+  const v=document.getElementById('schedStart').value;
+  if(v){ const [y,m]=v.split('-'); scheduleStartMonth=new Date(parseInt(y),parseInt(m)-1,1); renderSchedule(); }
+}
+function schedJumpToday(){
+  scheduleStartMonth=new Date(today.getFullYear(),today.getMonth(),1);
+  document.getElementById('schedStart').value=`${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}`;
+  renderSchedule();
+}
+
+function renderSchedule(){
+  const nMonths=parseInt(document.getElementById('schedMonths').value)||12;
+  const ccF=document.getElementById('schedCC').value;
+  const catF=document.getElementById('schedCat').value;
+
+  // Build array of month objects
+  const months=[];
+  for(let i=0;i<nMonths;i++){
+    const yr=scheduleStartMonth.getFullYear(), mo=scheduleStartMonth.getMonth()+i;
+    const adjYr=yr+Math.floor(mo/12), adjMo=mo%12;
+    const from=new Date(adjYr,adjMo,1), to=new Date(adjYr,adjMo+1,0);
+    let events=getPaymentEvents(from,to);
+    if(ccF) events=events.filter(e=>String(e.sub.cc)===ccF);
+    if(catF) events=events.filter(e=>e.sub.category===catF);
+    const total=events.reduce((a,e)=>a+(e.amount||0),0);
+    const cc2030=events.filter(e=>Number(e.sub.cc)===2030).reduce((a,e)=>a+(e.amount||0),0);
+    const cc7010=events.filter(e=>Number(e.sub.cc)===7010).reduce((a,e)=>a+(e.amount||0),0);
+    months.push({yr:adjYr,mo:adjMo,from,to,events,total,cc2030,cc7010,label:from.toLocaleDateString('en-CA',{month:'long',year:'numeric'})});
+  }
+
+  const grandTotal=months.reduce((a,m)=>a+m.total,0);
+  const avgMonthly=grandTotal/nMonths;
+  const maxMonth=Math.max(...months.map(m=>m.total));
+  const totalEvents=months.reduce((a,m)=>a+m.events.length,0);
+  const totalCC2030=months.reduce((a,m)=>a+m.cc2030,0);
+  const totalCC7010=months.reduce((a,m)=>a+m.cc7010,0);
+
+  // Summary bar
+  document.getElementById('schedSummaryBar').innerHTML=`
+    <div class="sched-summary-bar">
+      <div class="sb-item"><div class="sb-label">${nMonths}-Month Total</div><div class="sb-value">${fmtShort(grandTotal)}</div><div class="sb-sub">CAD</div></div>
+      <div class="sb-item"><div class="sb-label">Avg / Month</div><div class="sb-value">${fmtShort(avgMonthly)}</div><div class="sb-sub">projected</div></div>
+      <div class="sb-item"><div class="sb-label">Total Payments</div><div class="sb-value">${totalEvents}</div><div class="sb-sub">transactions</div></div>
+      <div class="sb-item"><div class="sb-label">CC ···2030 Total</div><div class="sb-value" style="color:#ff8c5a">${fmtShort(totalCC2030)}</div><div class="sb-sub">${nMonths} months</div></div>
+      <div class="sb-item"><div class="sb-label">CC ···7010 Total</div><div class="sb-value" style="color:#7eb8ff">${fmtShort(totalCC7010)}</div><div class="sb-sub">${nMonths} months</div></div>
+      <div class="sb-item"><div class="sb-label">Highest Month</div><div class="sb-value">${fmtShort(maxMonth)}</div><div class="sb-sub">${months.find(m=>m.total===maxMonth)?.label||''}</div></div>
+    </div>
+  `;
+
+  // Sparkline bar chart
+  let barHtml='<div class="sched-bar-strip">';
+  months.forEach((m,i)=>{
+    const pct=maxMonth>0?Math.max(4,(m.total/maxMonth)*100):4;
+    const isCurr=m.yr===today.getFullYear()&&m.mo===today.getMonth();
+    const shortLabel=m.from.toLocaleDateString('en-CA',{month:'short'});
+    barHtml+=`<div class="sched-bar-wrap${isCurr?' active-mo':''}" onclick="scrollToMonth('sched-month-${i}')" title="${m.label}: ${fmtShort(m.total)}">
+      <div class="sched-bar" style="height:${pct}%"></div>
+      <div class="sched-bar-lbl">${shortLabel}</div>
+    </div>`;
+  });
+  barHtml+='</div>';
+
+  // Month blocks
+  let blocksHtml='';
+  months.forEach((m,i)=>{
+    if(!m.events.length){
+      const isCurr=m.yr===today.getFullYear()&&m.mo===today.getMonth();
+      blocksHtml+=`<div class="sched-month" id="sched-month-${i}">
+        <div class="sched-month-hdr">
+          <span class="mh-name${isCurr?' current-mo':''}">${m.label}</span>
+          <span class="mh-count">0 payments</span>
+          <span class="mh-total" style="color:var(--text-faint)">$0</span>
+        </div>
+        <div class="sched-month-body" style="padding:16px;color:var(--text-faint);font-size:12px;text-align:center;background:var(--card);">No scheduled payments</div>
+      </div>`;
+      return;
+    }
+    const isCurr=m.yr===today.getFullYear()&&m.mo===today.getMonth();
+    blocksHtml+=`<div class="sched-month" id="sched-month-${i}">
+      <div class="sched-month-hdr">
+        <span class="mh-name${isCurr?' current-mo':''}">${m.label}${isCurr?' <span style="font-size:10px;background:var(--orange);color:#fff;padding:2px 6px;border-radius:3px;margin-left:6px;font-weight:600">CURRENT</span>':''}</span>
+        <span class="mh-count">${m.events.length} payment${m.events.length!==1?'s':''}</span>
+        <span class="mh-total">${fmtShort(m.total)}</span>
+        <span class="mh-cc-split">${m.cc2030?`<span style="color:#ff8c5a">···2030: ${fmtShort(m.cc2030)}</span>`:''}${m.cc2030&&m.cc7010?' &nbsp;·&nbsp; ':''}${m.cc7010?`<span style="color:#7eb8ff">···7010: ${fmtShort(m.cc7010)}</span>`:''}</span>
+      </div>
+      <div class="sched-month-body">
+        <table>
+          <thead><tr>
+            <th style="width:80px">Date</th>
+            <th>Tool / Software</th>
+            <th>Vendor</th>
+            <th>Category</th>
+            <th>Billing</th>
+            <th>CC</th>
+            <th>Admin</th>
+            <th style="text-align:right">Payment</th>
+          </tr></thead>
+          <tbody>`;
+
+    // Group events by day within month
+    const byDay={};
+    m.events.forEach(e=>{
+      const dk=e.date.getDate();
+      if(!byDay[dk]) byDay[dk]=[];
+      byDay[dk].push(e);
+    });
+
+    Object.keys(byDay).sort((a,b)=>a-b).forEach(day=>{
+      const evs=byDay[day];
+      const dayDate=new Date(m.yr,m.mo,parseInt(day));
+      const isToday=daysUntil(dayDate)===0;
+      const days_=daysUntil(dayDate);
+      const urgRow=urgCls(days_);
+      const dayTotal=evs.reduce((a,e)=>a+(e.amount||0),0);
+
+      // Day divider row
+      blocksHtml+=`<tr class="sched-day-divider"><td colspan="8">${dayDate.toLocaleDateString('en-CA',{weekday:'short',month:'short',day:'numeric'})}${isToday?' <span style="color:var(--red);font-weight:700">TODAY</span>':''} &nbsp;—&nbsp; ${evs.length} payment${evs.length!==1?'s':''} &nbsp; <span style="color:var(--orange);font-weight:600">${fmtShort(dayTotal)}</span></td></tr>`;
+
+      evs.forEach(({sub:s,amount})=>{
+        const rc=urgRow==='today'||urgRow==='urgent'?'urgent':urgRow==='warn'?'warn':'';
+        blocksHtml+=`<tr class="${rc}">
+          <td class="date-col">${dayDate.toLocaleDateString('en-CA',{month:'short',day:'numeric'})}</td>
+          <td class="tool-col">${esc(s.tool)}</td>
+          <td style="color:var(--text-dim)">${esc(s.vendor)}</td>
+          <td><span style="font-size:10px;color:var(--text-faint)">${esc(s.category||'—')}</span></td>
+          <td>${cycleBadge(s.cycle)}</td>
+          <td>${ccChip(s.cc)}</td>
+          <td style="color:var(--text-dim);font-size:11px">${esc(s.admin||'—')}</td>
+          <td class="amt-col">${fmtMoney(amount)}</td>
+        </tr>`;
+      });
+    });
+
+    blocksHtml+=`</tbody></table></div></div>`;
+  });
+
+  document.getElementById('schedContent').innerHTML=barHtml+blocksHtml;
+}
+
+function scrollToMonth(id){
+  const el=document.getElementById(id);
+  if(el) el.scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+// ═══ TAB SWITCH ═══
+function switchTab(tab){
+  activeTab=tab;
+  const names=['week','all','month','cc','manage','schedule'];
+  document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active',names[i]===tab));
+  names.forEach(t=>{ document.getElementById(`tab-${t}`).style.display=t===tab?'':'none'; });
+  if(tab==='all') renderAll();
+  if(tab==='month') renderMonth();
+  if(tab==='cc') renderCC();
+  if(tab==='manage') renderManage();
+  if(tab==='schedule') renderSchedule();
+}
+
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeModal(); });
+
+init();
+</script>
+</body>
+</html>
